@@ -173,6 +173,8 @@ class Fetch_WC_Admin {
 							</p>
 							<p><label><input type="checkbox" name="exclude_backorders" value="yes" <?php checked( Fetch_WC_Settings::exclude_backorders() ); ?>> <?php esc_html_e( 'Exclude backorder items', 'fetch-for-woocommerce' ); ?></label></p>
 							<p class="description"><?php esc_html_e( 'Products and variations WooCommerce would sell on backorder are shown as out of stock on Fetch (stock 0) and are not added to Fetch while on backorder. One already on Fetch stays listed, at stock 0, and sells again when stock returns. Applies to every connected store.', 'fetch-for-woocommerce' ); ?></p>
+							<p><label for="fetch_wc_min_stock"><?php esc_html_e( 'Minimum stock', 'fetch-for-woocommerce' ); ?></label> <input type="number" id="fetch_wc_min_stock" name="min_stock" min="0" max="9999" step="1" style="width:80px" value="<?php echo esc_attr( (string) Fetch_WC_Settings::min_stock() ); ?>"></p>
+							<p class="description"><?php esc_html_e( 'Products and variations with less stock than this are shown as out of stock on Fetch (stock 0) and sell again when stock returns. For example, 2 stops the last piece from selling on Fetch. 0 turns it off. Only applies where WooCommerce manages the stock quantity. Applies to every connected store.', 'fetch-for-woocommerce' ); ?></p>
 							<p><button type="submit" class="button" name="do" value="bulk_sync" <?php disabled( ! Fetch_WC_Settings::is_connected() ); ?>><?php esc_html_e( 'Sync all products now', 'fetch-for-woocommerce' ); ?></button></p>
 						</td>
 					</tr>
@@ -574,6 +576,7 @@ class Fetch_WC_Admin {
 				$messages = array(
 					''       => __( 'Settings saved.', 'fetch-for-woocommerce' ),
 					'markup' => __( 'Settings saved. The price markup changed, so all products are being resent to Fetch.', 'fetch-for-woocommerce' ),
+					'min_stock' => __( 'Settings saved. The minimum stock changed, so all products are being resent to Fetch.', 'fetch-for-woocommerce' ),
 					'backorders' => __( 'Settings saved. The backorder setting changed, so all products are being resent to Fetch.', 'fetch-for-woocommerce' ),
 					'brand'  => __( 'Settings saved. The brand attribute changed, so all products are being resent to Fetch.', 'fetch-for-woocommerce' ),
 					'stores' => __( 'Settings saved. Products are being sent to the Fetch stores you connected or changed.', 'fetch-for-woocommerce' ),
@@ -607,6 +610,7 @@ class Fetch_WC_Admin {
 			'client_id'       => $get( 'client_id' ),
 			'sync_products'   => 'yes' === $get( 'sync_products' ) ? 'yes' : 'no',
 			'exclude_backorders' => 'yes' === $get( 'exclude_backorders' ) ? 'yes' : 'no',
+			'min_stock'       => Fetch_WC_Settings::sanitize_min_stock( $get( 'min_stock' ) ),
 			'import_orders'   => 'yes' === $get( 'import_orders' ) ? 'yes' : 'no',
 			'auto_accept'     => 'yes' === $get( 'auto_accept' ) ? 'yes' : 'no',
 			'prep_minutes'    => max( 0, min( 180, (int) $get( 'prep_minutes' ) ) ),
@@ -723,6 +727,12 @@ class Fetch_WC_Admin {
 			Fetch_WC_Logger::info( 'Exclude backorder items turned ' . ( 'yes' === $new['exclude_backorders'] ? 'on' : 'off' ) . '; resending all products.' );
 			$resync = null; // Every store.
 			$reason = $reason ? $reason : 'backorders';
+		}
+		$old_min_stock = Fetch_WC_Settings::sanitize_min_stock( $old['min_stock'] );
+		if ( $new['min_stock'] !== $old_min_stock ) {
+			Fetch_WC_Logger::info( sprintf( 'Minimum stock changed from %d to %d; resending all products.', $old_min_stock, $new['min_stock'] ) );
+			$resync = null; // Every store.
+			$reason = $reason ? $reason : 'min_stock';
 		}
 		if ( array() === $resync ) {
 			return '';

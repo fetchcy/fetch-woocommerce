@@ -1152,6 +1152,18 @@ check( 'linked on another store only: still skipped for this one (suffix per sto
 	$stock_of( array( 'stock' => 0, 'backorders' => 'yes', 'meta' => array( '_fetch_product_id_b-2' => 'prod-b' ) ), 'b-2' ),
 ), array( 'skipped', 0 ) );
 
+// --- Minimum stock (1.5.0) --------------------------------------------------------------
+check( 'min stock: an older config (no such key) reads as 0 and changes nothing', array( Fetch_WC_Settings::min_stock(), $stock_of( array( 'stock' => 1 ) ) ), array( 0, 1 ) );
+$GLOBALS['fake_options'][ Fetch_WC_Settings::OPTION ]['min_stock'] = 2;
+check( 'min stock 2: 0, 1, 2, 3 are sent as 0, 0, 2, 3', array( $stock_of( array( 'stock' => 0, 'stock_status' => 'outofstock' ) ), $stock_of( array( 'stock' => 1 ) ), $stock_of( array( 'stock' => 2 ) ), $stock_of( array( 'stock' => 3 ) ) ), array( 0, 0, 2, 3 ) );
+check( 'min stock 2: unmanaged stock is untouched (omitted / 0)', array( $stock_of( array( 'manage' => false ) ), $stock_of( array( 'manage' => false, 'stock_status' => 'outofstock' ) ) ), array( 'omitted', 0 ) );
+$GLOBALS['fake_products'][72] = new WC_Product_Variation( array( 'id' => 72, 'name' => 'Cap S', 'sku' => 'CAP-S', 'price' => '10', 'stock' => 1, 'parent' => 70 ) );
+$GLOBALS['fake_products'][73] = new WC_Product_Variation( array( 'id' => 73, 'name' => 'Cap M', 'sku' => 'CAP-M', 'price' => '10', 'stock' => 4, 'parent' => 70 ) );
+$min_rows = Fetch_WC_Product_Mapper::to_fetch_items( new WC_Product( array( 'id' => 70, 'name' => 'Cap', 'type' => 'variable', 'children' => array( 72, 73 ) ) ), false, 0.0, 'store-1' );
+check( 'min stock 2: per variation, and the low one stays active', array_map( static function ( $r ) { return array( $r[0]['ref'], $r[0]['stockCount'], $r[0]['isActive'] ); }, $min_rows ), array( array( 'CAP-S', 0, true ), array( 'CAP-M', 4, true ) ) );
+check( 'min stock input: blank, negative, text, decimal, huge', array_map( array( 'Fetch_WC_Settings', 'sanitize_min_stock' ), array( '', '-3', 'abc', '2.9', '100000' ) ), array( 0, 0, 0, 2, 9999 ) );
+unset( $GLOBALS['fake_options'][ Fetch_WC_Settings::OPTION ]['min_stock'] );
+
 // Variable product: one row per variation; a new backorder variation is skipped, a linked one goes at 0.
 $GLOBALS['fake_products'][60] = new WC_Product( array( 'id' => 60, 'name' => 'Tee', 'type' => 'variable', 'children' => array( 61, 62, 63 ), 'sku' => 'TEE', 'price' => '' ) );
 $GLOBALS['fake_products'][61] = new WC_Product_Variation( array( 'id' => 61, 'name' => 'Tee S', 'sku' => 'TEE-S', 'price' => '10', 'stock' => 4, 'parent' => 60 ) );
