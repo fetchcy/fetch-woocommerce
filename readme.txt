@@ -6,7 +6,7 @@ Tested up to: 6.8
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 9.9
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,7 +84,7 @@ One webhook serves every store on the key; orders of stores you have not connect
 
 = What about stock? =
 
-If WooCommerce manages stock for a product, Fetch gets the exact quantity. If it does not, the product sells on Fetch without a stock limit, and "Out of stock" switches it off on Fetch.
+If WooCommerce manages stock for a product, Fetch gets the exact quantity, or 0 when it is below your **Minimum stock** setting. If it does not, the product sells on Fetch without a stock limit, and "Out of stock" switches it off on Fetch.
 
 = What happens when a Fetch order comes in? =
 
@@ -99,6 +99,10 @@ Both run. The webhook delivers new orders in seconds and is verified with a sign
 WooCommerce → Fetch shows recent activity. The full log is under WooCommerce → Status → Logs, source "fetch". Each product also stores its last sync result.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: **Minimum stock** setting (0, off, by default). Products and variations with less stock than this are sent to Fetch with stock 0, so they show as out of stock, and sell again when stock returns. For example, 2 stops the last piece from selling on Fetch. Only applies where WooCommerce manages the stock quantity.
+* Upgrading changes nothing until you set it.
 
 = 1.4.1 =
 * New: **Exclude backorder items** setting (on by default). A product or variation WooCommerce would sell on backorder (status "On backorder", or managed stock at 0 with backorders allowed) is sent to Fetch with stock 0, so it shows as out of stock, and is not added to Fetch while it is on backorder. One already on Fetch stays listed at stock 0 and sells again when stock returns. Applies to every connected store.

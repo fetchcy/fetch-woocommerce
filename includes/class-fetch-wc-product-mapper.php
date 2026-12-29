@@ -314,15 +314,17 @@ class Fetch_WC_Product_Mapper {
 	}
 
 	/**
-	 * Backorder items (when excluded) → 0. Managed stock → its quantity (never negative). Unmanaged → 0 when out of
-	 * stock, otherwise omitted so Fetch sells it without stock tracking.
+	 * Backorder items (when excluded) → 0. Managed stock → its quantity (never
+	 * negative), or 0 below the "Minimum stock" setting. Unmanaged → 0 when out
+	 * of stock, otherwise omitted so Fetch sells it without stock tracking.
 	 */
 	private static function stock( WC_Product $product ) {
 		if ( Fetch_WC_Settings::exclude_backorders() && self::on_backorder( $product ) ) {
 			return 0;
 		}
 		if ( $product->managing_stock() ) {
-			return max( 0, (int) $product->get_stock_quantity() );
+			$quantity = max( 0, (int) $product->get_stock_quantity() );
+			return $quantity < Fetch_WC_Settings::min_stock() ? 0 : $quantity;
 		}
 		return 'outofstock' === $product->get_stock_status() ? 0 : null;
 	}

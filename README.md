@@ -48,6 +48,7 @@ It uses the [Fetch Partner API](https://developer.fetch.com.cy).
 | Sync to Fetch | Turns automatic product, price and stock sync on or off. Multilingual shops (WPML, Polylang) sync products in the default language only; see [Multilingual shops](#multilingual-shops). |
 | Catalogue mode | **Add and update only** (default): products from this shop are added to Fetch and kept up to date; anything else in your Fetch store is left as it is. **Mirror this shop 1:1**: products in your Fetch store that aren't in this shop are switched off on Fetch (not deleted) at the end of every full sync. Prices and stock always follow this shop. **Preview** shows what would change first. See [Mirror this shop 1:1](#mirror-this-shop-11). |
 | Brand attribute | **Automatic** (default): the brand comes from a brand taxonomy (WooCommerce Brands, Perfect Brands, YITH Brands), else from any attribute named Brand, Brands or Μάρκα. Choose one of your global attributes if your shop keeps the brand somewhere else; products without it fall back to Automatic. Changing it resends all products to Fetch automatically. See [Brand, specifications and SEO](#brand-specifications-and-seo). |
+| Minimum stock | 0 (off) by default. Products and variations with less stock than this are shown as out of stock on Fetch; for example, 2 stops the last piece from selling. Changing it resends all products to Fetch automatically. |
 | Price markup (%) | 0–100, default 0. Added to every price and sale price sent to Fetch, e.g. 10 sends a €10.00 product as €11.00. Your WooCommerce prices are not changed. Changing it resends all products to Fetch automatically. |
 | Import Fetch orders | Turns order import on or off. |
 | Auto-accept | Accepts new Fetch orders automatically, using the preparation time below. |
@@ -81,7 +82,7 @@ Fetch maintains the name, photos and category of shared catalogue products.
 |---|---|
 | Name, description, short description | Name, description, short description (plain text, paragraphs kept) |
 | Regular price, sale price | Price and sale price, **VAT included** (calculated with your WooCommerce tax settings), plus your **price markup** if you set one, rounded half-up to the cent |
-| Stock (managed) | Exact quantity |
+| Stock (managed) | Exact quantity, or 0 when it is below **Minimum stock** |
 | Stock (not managed) | Sold without a stock limit; **Out of stock** switches it off |
 | Published and visible in the catalogue | Active on Fetch |
 | Draft, private, hidden or trashed | Inactive on Fetch |
@@ -292,6 +293,13 @@ node tests/e2e/run.mjs
 See [tests/README.md](tests/README.md) for details.
 
 ## Changelog
+
+### 1.5.0
+
+- New: **Minimum stock** setting, 0 (off) by default.
+  Products and variations with less stock than this are sent to Fetch with stock 0, so they show as out of stock, and sell again when stock returns.
+  For example, 2 stops the last piece from selling on Fetch. Only applies where WooCommerce manages the stock quantity. Applies to every connected store.
+- Upgrading changes nothing until you set it.
 
 ### 1.4.1
 

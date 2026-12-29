@@ -43,6 +43,7 @@ class Fetch_WC_Settings {
 			'brand_attribute'    => '',
 			// Absent from a 1.4.0 config, so an upgrade reads it as on.
 			'exclude_backorders' => 'yes',
+			'min_stock'          => 0,
 			'import_orders'      => 'yes',
 			'auto_accept'        => 'no',
 			'prep_minutes'       => 15,
@@ -270,6 +271,15 @@ class Fetch_WC_Settings {
 
 	public static function brand_attribute() {
 		return self::sanitize_brand_attribute( self::get( 'brand_attribute' ) );
+	}
+
+	/** "Minimum stock": managed stock below this is sent to Fetch as 0. 0 is off. */
+	public static function min_stock() {
+		return self::sanitize_min_stock( self::get( 'min_stock' ) );
+	}
+
+	public static function sanitize_min_stock( $raw ) {
+		return max( 0, min( 9999, (int) $raw ) );
 	}
 
 	/** "Exclude backorder items": on unless a shop turned it off. */

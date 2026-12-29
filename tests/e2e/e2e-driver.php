@@ -904,6 +904,24 @@ switch ( $step ) {
 		$out['pending_2'] = array_keys( get_option( 'fetch_wc_pending_products_store-2', array() ) );
 		break;
 
+	// --- Minimum stock (1.5.0), run with both stores connected --------------------------------
+	case 'min_stock_set':
+		if ( ! wc_get_product_id_by_sku( 'MIN-1' ) ) {
+			make_backorder_dog( 'Last Piece', 'MIN-1', 1, 'no' );
+			make_backorder_dog( 'Two Left', 'MIN-2', 2, 'no' );
+			flush_both();
+		}
+		as_unschedule_all_actions( Fetch_WC_Product_Sync::BULK_HOOK, null, Fetch_WC_Product_Sync::GROUP );
+		$value          = (string) $_GET['value'];
+		$out['before']  = Fetch_WC_Settings::min_stock();
+		$out['notice']  = save_stores( array( array( 'id' => 'store-1', 'connect' => 'yes' ), array( 'id' => 'store-2', 'connect' => 'yes', 'price_markup' => '20', 'categories' => array( (string) get_option( 'e2e_multi' )['dogs'] ) ) ), array( 'exclude_backorders' => 'yes', 'min_stock' => $value ) );
+		$out['setting'] = Fetch_WC_Settings::min_stock();
+		$out['input']   = (bool) preg_match( '#name="min_stock"[^>]*value="' . (int) $value . '"#', render_page() );
+		$out['bulk']    = scheduled_args( Fetch_WC_Product_Sync::BULK_HOOK );
+		run_bulk( 'store-1' );
+		run_bulk( 'store-2' );
+		break;
+
 	// --- Exclude backorder items (1.4.1), run with both stores connected ----------------------
 	case 'bo_create':
 		$out['setting'] = Fetch_WC_Settings::exclude_backorders();

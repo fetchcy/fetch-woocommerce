@@ -61,8 +61,8 @@ try {
     fs.cpSync(path.join(repo, f), path.join(plugin, f), { recursive: true });
   }
   const v141 = await step('version');
-  const strip = (o) => JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'exclude_backorders')));
-  ok('1.4.1 is running', v141.version === '1.4.1', v141.version);
+  const strip = (o) => JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'exclude_backorders' && k !== 'min_stock')));
+  ok('the new version is running', v141.version === '1.5.0', v141.version);
   ok('upgrade: "Exclude backorder items" defaults ON, and nothing else in the settings changed', v141.settings.exclude_backorders === 'yes' && strip(v141.settings) === strip(vBefore.settings), { before: vBefore.settings, after: v141.settings });
   ok('upgrade: the saved option itself was not rewritten (no migration)', v141.raw_has_key === false, v141);
 

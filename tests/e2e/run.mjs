@@ -493,6 +493,16 @@ try {
   ok('backorder: tick it again: the box shows ticked and the catalogue is resent', boon.setting === true && boon.checkbox === true && /resent|being sent/.test(boon.notice || ''), boon);
   ok('backorder: requests pass the live rules', mockLog().problems.length === 0, mockLog().problems);
 
+  // --- 1.5.0: minimum stock, with both stores connected.
+  r0 = reqs().length;
+  const minOn = await step('min_stock_set', { value: '2' });
+  const minSent = (store, ref) => lastTo(rowsTo(store, r0), ref);
+  ok('min stock: off by default, saved as 2, shown in the form, and every store resends', minOn.before === 0 && minOn.setting === 2 && minOn.input === true && /minimum stock changed/.test(minOn.notice || '') && minOn.bulk.length === 2, minOn);
+  ok('min stock 2: the last piece goes to 0 on both stores and stays active; two left stays 2', ['store-1', 'store-2'].every((s) => minSent(s, 'MIN-1')?.stockCount === 0 && minSent(s, 'MIN-1')?.isActive === true && minSent(s, 'MIN-2')?.stockCount === 2), [minSent('store-1', 'MIN-1'), minSent('store-2', 'MIN-1'), minSent('store-1', 'MIN-2')]);
+  r0 = reqs().length;
+  const minOff = await step('min_stock_set', { value: '0' });
+  ok('min stock back to 0: the last piece sells again', minOff.before === 2 && minOff.setting === 0 && minSent('store-1', 'MIN-1')?.stockCount === 1 && minSent('store-2', 'MIN-1')?.stockCount === 1, minOff);
+
   // Mirror on store A (store-1) only.
   await seedListings([{ listingId: 'a-only', ref: 'A-ONLY', name: 'Store A extra', price: '3.00' }]);
   await fetch(`${MOCK}/__seed-listings`, { method: 'POST', body: JSON.stringify({ store: 'store-2', listings: [{ listingId: 'b-only', ref: 'B-ONLY', name: 'Store B extra', price: '3.00' }] }) });
